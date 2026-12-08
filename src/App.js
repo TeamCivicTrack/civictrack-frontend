@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 
 import {
@@ -120,7 +121,6 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-
       <Link to="/" className="brand">
         <Leaf size={30} color="#ffe000" />
         CivicTrack
@@ -135,7 +135,6 @@ function Navbar() {
       </button>
 
       <div className={"nav-links " + (open ? "show" : "")}>
-
         <Link to="/" onClick={() => setOpen(false)}>
           Home
         </Link>
@@ -175,7 +174,6 @@ function Navbar() {
             <LogOut size={17} /> Logout
           </button>
         )}
-
       </div>
     </nav>
   );
@@ -228,7 +226,25 @@ function Home() {
       ? "/report"
       : "/login?next=report";
 
-  const complaints = getComplaints();
+  const [complaints, setComplaints] = useState(() =>
+    getComplaints()
+  );
+
+  const feedbacks = complaints.filter(
+    c =>
+      c.status === "Resolved" &&
+      c.feedback &&
+      c.feedback.rating >= 1 &&
+      c.feedback.rating <= 5 &&
+      c.feedback.comment?.trim()
+  );
+
+  const averageRating = feedbacks.length
+    ? feedbacks.reduce(
+        (sum, c) => sum + Number(c.feedback.rating),
+        0
+      ) / feedbacks.length
+    : 0;
 
   const resolved = complaints.filter(
     c => c.status === "Resolved"
@@ -253,10 +269,9 @@ function Home() {
 
   return (
     <>
-      {/* HERO SECTION - BUTTONS FIXED BELOW DESCRIPTION */}
+      {/* HERO SECTION */}
 
       <section className="hero">
-
         <div className="hero-content">
 
           <span className="tag">
@@ -275,13 +290,16 @@ function Home() {
             safer and smarter city.
 
             {" "}
+
             <Link to="/about" className="more-link">
               More <ArrowRight size={16} />
             </Link>
           </p>
 
-          {/* HOME PAGE ACTION BUTTONS - NOW BELOW DESCRIPTION */}
+          {/* HOME PAGE ACTION BUTTONS */}
+
           <div className="hero-buttons">
+
             <Link to={reportPath} className="btn-yellow">
               Report an Issue <ArrowRight size={18} />
             </Link>
@@ -289,10 +307,33 @@ function Home() {
             <Link to="/track" className="btn-outline">
               <Search size={18} /> Track Complaint
             </Link>
+
+          </div>
+
+          {/* COMPACT CITIZEN RATING */}
+
+          <div className="hero-rating">
+
+            <div className="hero-rating-score">
+              <span className="rating-star">★</span>
+
+              <strong>
+                {feedbacks.length > 0
+                  ? averageRating.toFixed(1)
+                  : "0.0"}
+              </strong>
+
+              <span className="rating-total">/ 5</span>
+            </div>
+
+            <span className="hero-rating-reviews">
+              {feedbacks.length} citizen{" "}
+              {feedbacks.length === 1 ? "review" : "reviews"}
+            </span>
+
           </div>
 
         </div>
-
       </section>
 
       {/* PUBLIC STATISTICS */}
@@ -387,6 +428,75 @@ function Home() {
           Map markers are shown only for complaints submitted
           with a selected map location.
         </p>
+
+      </section>
+
+      {/* CITIZEN FEEDBACK SECTION */}
+
+      <section className="content-section testimonials-section">
+
+        <div className="testimonials-heading">
+
+          <span className="tag">Citizen Experiences</span>
+
+          <h2>What Citizens Say</h2>
+
+          <p className="section-intro">
+            Real feedback from citizens who have used CivicTrack
+            to report and resolve civic issues.
+          </p>
+
+        </div>
+
+        {feedbacks.length > 0 ? (
+
+          <div className="testimonials-grid">
+
+            {feedbacks.map(c => (
+
+              <article className="testimonial-card" key={c.id}>
+
+                <div className="testimonial-stars">
+                  {"★".repeat(c.feedback.rating)}
+                  {"☆".repeat(5 - c.feedback.rating)}
+                </div>
+
+                <p className="testimonial-comment">
+                  "{c.feedback.comment}"
+                </p>
+
+                <div className="testimonial-footer">
+
+                  <div className="testimonial-avatar">
+                    {(c.citizenName || "C").charAt(0).toUpperCase()}
+                  </div>
+
+                  <div>
+                    <h4>{c.citizenName || "CivicTrack Citizen"}</h4>
+                    <span>{c.category} Issue</span>
+                  </div>
+
+                  <span className="testimonial-verified">
+                    <CheckCircle size={14} />
+                    Resolved
+                  </span>
+
+                </div>
+
+              </article>
+
+            ))}
+
+          </div>
+
+        ) : (
+
+          <div className="no-feedback">
+            <p>No citizen feedback available yet.</p>
+            <span>Be the first to share your experience!</span>
+          </div>
+
+        )}
 
       </section>
 
@@ -717,7 +827,6 @@ function Signup() {
 ========================= */
 
 function AuthShell({ title, subtitle, children }) {
-
   const [slide, setSlide] = useState(0);
 
   const images = [
@@ -812,12 +921,17 @@ function AuthShell({ title, subtitle, children }) {
 ========================= */
 
 function CitizenDashboard() {
-
   const user = getUser();
 
-  const complaints = getComplaints().filter(
-    c => c.citizenEmail === user.email
+  const [complaints, setComplaints] = useState(() =>
+    getComplaints().filter(c => c.citizenEmail === user.email)
   );
+
+  const refreshComplaints = () => {
+    setComplaints(
+      getComplaints().filter(c => c.citizenEmail === user.email)
+    );
+  };
 
   const count = status =>
     complaints.filter(c => c.status === status).length;
@@ -831,33 +945,12 @@ function CitizenDashboard() {
 
       <div className="stats-grid">
 
-        <Stat
-          title="Total Complaints"
-          value={complaints.length}
-          icon={<FileText />}
-        />
-
-        <Stat
-          title="Pending"
-          value={count("Pending")}
-          icon={<Clock />}
-        />
-
-        <Stat
-          title="In Progress"
-          value={count("In Progress")}
-          icon={<AlertTriangle />}
-        />
-
-        <Stat
-          title="Resolved"
-          value={count("Resolved")}
-          icon={<CheckCircle />}
-        />
+        <Stat title="Total Complaints" value={complaints.length} icon={<FileText />} />
+        <Stat title="Pending" value={count("Pending")} icon={<Clock />} />
+        <Stat title="In Progress" value={count("In Progress")} icon={<AlertTriangle />} />
+        <Stat title="Resolved" value={count("Resolved")} icon={<CheckCircle />} />
 
       </div>
-
-      {/* DASHBOARD ACTION BUTTONS - NO MORE BUTTON */}
 
       <div className="dashboard-actions centered-actions">
 
@@ -874,16 +967,17 @@ function CitizenDashboard() {
       <div className="panel">
 
         <div className="panel-heading">
-
           <h2>My Complaints</h2>
 
           <Link to="/report" className="primary-btn small">
             + Report Issue
           </Link>
-
         </div>
 
-        <ComplaintTable complaints={complaints} />
+        <ComplaintTable
+          complaints={complaints}
+          onFeedbackSaved={refreshComplaints}
+        />
 
       </div>
 
@@ -913,8 +1007,7 @@ function DashboardLayout({ title, children }) {
    COMPLAINT TABLE
 ========================= */
 
-function ComplaintTable({ complaints }) {
-
+function ComplaintTable({ complaints, onFeedbackSaved }) {
   if (!complaints?.length) {
     return (
       <p className="empty">
@@ -936,6 +1029,7 @@ function ComplaintTable({ complaints }) {
             <th>Department</th>
             <th>Status</th>
             <th>Priority</th>
+            <th>Feedback</th>
           </tr>
         </thead>
 
@@ -957,6 +1051,13 @@ function ComplaintTable({ complaints }) {
 
               <td>{c.priority || "Medium"}</td>
 
+              <td>
+                <FeedbackCell
+                  complaint={c}
+                  onSaved={onFeedbackSaved}
+                />
+              </td>
+
             </tr>
           ))}
 
@@ -968,12 +1069,135 @@ function ComplaintTable({ complaints }) {
   );
 }
 
+function FeedbackCell({ complaint, onSaved }) {
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [showForm, setShowForm] = useState(false);
+
+  const feedback = complaint.feedback;
+
+  const submitFeedback = e => {
+    e.preventDefault();
+
+    if (rating === 0) {
+      alert("Please select a star rating.");
+      return;
+    }
+
+    if (!comment.trim()) {
+      alert("Please enter your feedback.");
+      return;
+    }
+
+    updateComplaint(complaint.id, {
+      feedback: {
+        rating,
+        comment: comment.trim(),
+        submittedAt: new Date().toISOString()
+      }
+    });
+
+    setShowForm(false);
+    onSaved?.();
+
+    alert("Thank you! Your feedback has been submitted.");
+  };
+
+  if (complaint.status !== "Resolved") {
+    return (
+      <span className="feedback-disabled">
+        Available after resolution
+      </span>
+    );
+  }
+
+  if (feedback) {
+    return (
+      <div className="feedback-submitted">
+
+        <div className="saved-stars">
+          {"★".repeat(feedback.rating)}
+          {"☆".repeat(5 - feedback.rating)}
+        </div>
+
+        <span>Submitted</span>
+        <p>{feedback.comment}</p>
+
+      </div>
+    );
+  }
+
+  return (
+    <div className="feedback-cell">
+
+      {!showForm ? (
+
+        <button
+          type="button"
+          className="feedback-btn"
+          onClick={() => setShowForm(true)}
+        >
+          Give Feedback
+        </button>
+
+      ) : (
+
+        <form
+          className="feedback-form"
+          onSubmit={submitFeedback}
+        >
+
+          <label>Rate the resolution</label>
+
+          <div className="rating-stars">
+
+            {[1, 2, 3, 4, 5].map(star => (
+              <button
+                key={star}
+                type="button"
+                className={star <= rating ? "star active" : "star"}
+                onClick={() => setRating(star)}
+                aria-label={`Rate ${star} out of 5 stars`}
+              >
+                ★
+              </button>
+            ))}
+
+          </div>
+
+          <textarea
+            value={comment}
+            onChange={e => setComment(e.target.value)}
+            placeholder="Write your feedback..."
+            rows="3"
+            required
+          />
+
+          <button type="submit" className="primary-btn small">
+            Submit
+          </button>
+
+          <button
+            type="button"
+            className="cancel-feedback"
+            onClick={() => setShowForm(false)}
+          >
+            Cancel
+          </button>
+
+        </form>
+
+      )}
+
+    </div>
+  );
+}
+
 /* =========================
    REPORT ISSUE
 ========================= */
 
 function ReportIssue() {
-
   const user = getUser();
   const navigate = useNavigate();
   const location = useLocation();
@@ -990,7 +1214,6 @@ function ReportIssue() {
   ];
 
   const [form, setForm] = useState({
-
     citizenName: user.name,
     citizenEmail: user.email,
 
@@ -1005,7 +1228,6 @@ function ReportIssue() {
 
     latitude: null,
     longitude: null
-
   });
 
   const change = e => {
@@ -1016,7 +1238,6 @@ function ReportIssue() {
   };
 
   const uploadPhoto = e => {
-
     const file = e.target.files?.[0];
 
     if (!file) return;
@@ -1046,7 +1267,6 @@ function ReportIssue() {
   };
 
   const submit = e => {
-
     e.preventDefault();
 
     if (form.latitude == null || form.longitude == null) {
@@ -1055,7 +1275,6 @@ function ReportIssue() {
     }
 
     try {
-
       const complaint = addComplaint(form);
 
       alert(
@@ -1065,11 +1284,8 @@ function ReportIssue() {
       navigate("/dashboard");
 
     } catch (error) {
-
       console.error(error);
-
       alert("Unable to submit complaint. Please try again.");
-
     }
   };
 
@@ -1092,11 +1308,9 @@ function ReportIssue() {
           value={form.category}
           onChange={change}
         >
-
           {validCategories.map(c => (
             <option key={c}>{c}</option>
           ))}
-
         </select>
 
         <label>Description</label>
@@ -1188,13 +1402,11 @@ function ReportIssue() {
 ========================= */
 
 function TrackComplaint() {
-
   const [id, setId] = useState("");
   const [complaint, setComplaint] = useState(null);
   const [error, setError] = useState("");
 
   const search = e => {
-
     e.preventDefault();
 
     const found = getComplaints().find(
@@ -1210,7 +1422,6 @@ function TrackComplaint() {
         ? ""
         : "Complaint not found. Check the ID and try again."
     );
-
   };
 
   return (
@@ -1247,13 +1458,9 @@ function TrackComplaint() {
           <h2>Complaint ID: {complaint.id}</h2>
 
           <p><b>Category:</b> {complaint.category}</p>
-
           <p><b>Description:</b> {complaint.description}</p>
-
           <p><b>Location:</b> {complaint.location}</p>
-
           <p><b>Department:</b> {complaint.department || "Not Assigned"}</p>
-
           <p><b>Officer:</b> {complaint.officer || "Not Assigned"}</p>
 
           <p>
@@ -1326,7 +1533,6 @@ function TrackComplaint() {
 ========================= */
 
 function AdminDashboard() {
-
   const [complaints, setComplaints] = useState(getComplaints());
   const [selected, setSelected] = useState(null);
 
@@ -1380,8 +1586,6 @@ function AdminDashboard() {
         />
 
       </div>
-
-      {/* ADMIN DASHBOARD ACTIONS - NO MORE BUTTON */}
 
       <div className="dashboard-actions centered-actions">
 
@@ -1477,9 +1681,7 @@ function AdminDashboard() {
 ========================= */
 
 function AdminComplaintEditor({ complaint, onSave }) {
-
   const [form, setForm] = useState({
-
     status: complaint.status || "Pending",
     priority: complaint.priority || "Medium",
     department: complaint.department || "Not Assigned",
@@ -1489,20 +1691,16 @@ function AdminComplaintEditor({ complaint, onSave }) {
     resolutionNotes: complaint.resolutionNotes || "",
     rejectionReason: complaint.rejectionReason || "",
     resolutionPhoto: complaint.resolutionPhoto || ""
-
   });
 
   const change = e => {
-
     setForm(prev => ({
       ...prev,
       [e.target.name]: e.target.value
     }));
-
   };
 
   const uploadResolution = e => {
-
     const file = e.target.files?.[0];
 
     if (!file) return;
@@ -1529,11 +1727,9 @@ function AdminComplaintEditor({ complaint, onSave }) {
     };
 
     reader.readAsDataURL(file);
-
   };
 
   const save = e => {
-
     e.preventDefault();
 
     if (
@@ -1561,7 +1757,6 @@ function AdminComplaintEditor({ complaint, onSave }) {
     alert("Complaint updated successfully!");
 
     onSave();
-
   };
 
   return (
@@ -1581,9 +1776,7 @@ function AdminComplaintEditor({ complaint, onSave }) {
       )}
 
       <p><b>Citizen:</b> {complaint.citizenName}</p>
-
       <p><b>Description:</b> {complaint.description}</p>
-
       <p><b>Location:</b> {complaint.location}</p>
 
       <label>Department Assignment</label>
@@ -1703,7 +1896,6 @@ function AdminComplaintEditor({ complaint, onSave }) {
 ========================= */
 
 function About() {
-
   const team = [
     { name: "Karthik", role: "Team Leader" },
     { name: "Vyshnavi", role: "Development Team" },
@@ -1851,7 +2043,6 @@ function About() {
 ========================= */
 
 export default function App() {
-
   const location = useLocation();
 
   const isAuth = [
@@ -1943,5 +2134,5 @@ export default function App() {
       </Routes>
 
     </>
-  ); 
+  );
 }

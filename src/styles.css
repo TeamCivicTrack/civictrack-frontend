@@ -939,3 +939,183 @@ input, select, textarea { font-size: 14px; }
   gap: 15px;
   margin-top: 20px;
 }
+
+
+/* =================================
+   CITIZEN FEEDBACK AND STAR RATING
+================================= */
+
+.feedback-disabled {
+  color: #89958e;
+  font-size: 11px;
+}
+
+.feedback-btn {
+  background: #e5f4ed;
+  color: #006b48;
+  border: 1px solid #b9dfca;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.feedback-btn:hover {
+  background: #006b48;
+  color: white;
+}
+
+.feedback-form {
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  background: #f4faf6;
+  border: 1px solid #dcebe1;
+  border-radius: 9px;
+}
+
+.feedback-form label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 5px;
+}
+
+.star {
+  border: none;
+  background: transparent;
+  color: #cbd3cd;
+  font-size: 25px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.star.active {
+  color: #f5b400;
+}
+
+.feedback-form textarea {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #dce5df;
+  border-radius: 7px;
+  resize: vertical;
+  font-size: 12px;
+}
+
+.feedback-form .primary-btn {
+  margin-top: 0;
+}
+
+.cancel-feedback {
+  border: none;
+  background: transparent;
+  color: #68776e;
+  font-size: 12px;
+  padding: 5px;
+}
+
+.feedback-submitted {
+  min-width: 130px;
+  font-size: 11px;
+  color: #006b48;
+}
+
+.saved-stars {
+  color: #e5a500;
+  font-size: 19px;
+  letter-spacing: 2px;
+}
+
+.feedback-submitted p {
+  color: #53675c;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.table-wrap table {
+  min-width: 850px;
+}
+
+
+.home-rating-stars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px;
+  background: #f0f8f4;
+  font-size: 35px;
+}
+
+.home-rating-stars .filled {
+  color: #f5b400;
+}
+
+.home-rating-stars .empty {
+  color: #cbd5ce;
+}
+
+
+/* COMPACT HERO RATING */
+
+.hero-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 8px 15px;
+  width: fit-content;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.hero-rating-score {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+}
+
+.hero-rating-score strong {
+  font-weight: 700;
+}
+
+.rating-star {
+  color: #ffdf00;
+  font-size: 19px;
+}
+
+.rating-total {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.hero-rating-reviews {
+  font-size: 12px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.45);
+  opacity: 0.95;
+}
+
+@media (max-width: 600px) {
+  .hero-rating {
+    margin-top: 13px;
+    padding: 7px 12px;
+  }
+
+  .hero-rating-score {
+    font-size: 14px;
+  }
+
+  .hero-rating-reviews {
+    font-size: 11px;
+  }
+}
